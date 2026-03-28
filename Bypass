@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLACK OPS SYSTEM</title><style>
+body {margin:0;background:black;color:#00ff9f;font-family:monospace;overflow:hidden;}
+header {text-align:center;padding:20px;border-bottom:1px solid #00ff9f;}
+h1 {text-shadow:0 0 15px #00ff9f;font-size:28px;}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;padding:20px;}
+.item {border:1px solid #00ff9f;padding:10px;}
+img,video {width:100%;}
+footer {text-align:center;padding:10px;border-top:1px solid #00ff9f;}
+#blackout {position:fixed;width:100%;height:100%;background:black;display:none;z-index:9999;}
+#adminPanel {display:none;position:fixed;top:0;right:0;width:320px;height:100%;background:#000;border-left:1px solid #00ff9f;padding:15px;}
+#terminal {position:fixed;bottom:0;left:0;width:100%;height:200px;background:black;border-top:1px solid #00ff9f;overflow:auto;font-size:12px;padding:10px;}
+#overlayAlert {position:fixed;top:0;left:0;width:100%;height:100%;background:black;color:red;display:none;justify-content:center;align-items:center;text-align:center;font-size:22px;z-index:99999;}
+button {background:black;color:#00ff9f;border:1px solid #00ff9f;padding:5px;cursor:pointer;}
+.blink {animation: blink 1s infinite;}@keyframes blink {50%{opacity:0;}}
+</style></head>
+<body><div id="blackout"></div>
+<div id="overlayAlert"></div><header>
+<h1>BLACK OPS SECURE NETWORK</h1>
+<p class="blink">[ULTRA MONITORAMENTO ATIVO]</p>
+<button onclick="login()">Admin</button>
+</header><div class="grid" id="gallery"></div><div id="adminPanel">
+<h3>ADMIN CONTROL</h3>
+<input type="file" id="fileInput" multiple>
+<button onclick="upload()">Upload</button>
+</div><div id="terminal"></div><footer>© Anonymous 2021 - Todos os direitos reservados</footer><script>
+const terminal = document.getElementById('terminal');
+const overlay = document.getElementById('overlayAlert');
+
+function log(msg){terminal.innerHTML += msg+"<br>";terminal.scrollTop=terminal.scrollHeight;}
+
+// TERMINAL + MATRIX
+setInterval(()=>{
+ const msgs=["Scanning deep web...","Intercepting packets...","Tracking device...","Decrypting data...","Accessing satellite..."];
+ log(msgs[Math.floor(Math.random()*msgs.length)]);
+},1200);
+
+setInterval(()=>{
+ log(Math.random().toString(36).substring(2,12));
+},400);
+
+// SOM ALERTA
+function alarm(){
+ const audio = new Audio("https://www.soundjay.com/button/beep-07.wav");
+ audio.play();
+}
+
+// VOZ IA
+function speak(text){
+ const speech = new SpeechSynthesisUtterance(text);
+ speech.lang='pt-BR';
+ speech.rate=0.85;
+ window.speechSynthesis.speak(speech);
+}
+
+// GEO + MAPA
+function trackLocation(){
+ if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat = pos.coords.latitude.toFixed(3);
+    const lon = pos.coords.longitude.toFixed(3);
+    log("LOCALIZAÇÃO: "+lat+","+lon);
+    speak("Localização aproximada identificada.");
+    showMap(lat,lon);
+  },()=>{
+    speak("Falha ao acessar localização.");
+  });
+ }
+}
+
+function showMap(lat,lon){
+ overlay.style.display='flex';
+ overlay.innerHTML=`
+ <div>
+ 📡 LOCALIZAÇÃO DETECTADA 📡<br><br>
+ Latitude: ${lat}<br>
+ Longitude: ${lon}<br><br>
+ <iframe width="300" height="200" src="https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed"></iframe>
+ <br><br><span class='blink'>Monitorando dispositivo...</span>
+ </div>`;
+}
+
+// PROTEÇÃO
+
+document.addEventListener('contextmenu', e=>e.preventDefault());
+document.addEventListener('keydown', e=>{
+ if(e.key==='PrintScreen') blackout();
+ if(e.ctrlKey && ['s','u'].includes(e.key)){e.preventDefault(); blackout();}
+});
+
+function blackout(){
+ let b=document.getElementById('blackout');
+ b.style.display='block';
+ setTimeout(()=>b.style.display='none',2000);
+}
+
+// BAN
+function getBan(){return localStorage.getItem('banned');}
+function ban(){localStorage.setItem('banned','true');}
+
+function checkBan(){
+ if(getBan()){
+   alarm();
+   speak("Acesso bloqueado permanentemente.");
+   overlay.style.display='flex';
+   overlay.innerHTML=`
+   <div>
+   ⚠ SISTEMA BLOQUEADO ⚠<br><br>
+   Dispositivo marcado<br>
+   Dados registrados<br><br>
+   <span class='blink'>Encerrando conexão...</span>
+   </div>`;
+ }
+}
+checkBan();
+
+// LOGIN
+const password="1234";
+let attempts=0;
+
+function login(){
+ let p=prompt("Senha admin:");
+ if(p===password){
+   log("ADMIN OK");
+   speak("Acesso autorizado");
+   document.getElementById('adminPanel').style.display='block';
+ } else {
+   attempts++;
+   alarm();
+   log("INTRUSO DETECTADO");
+   speak("Tentativa inválida. Iniciando rastreamento.");
+   trackLocation();
+
+   if(attempts>=2){
+     speak("Usuário banido permanentemente.");
+     ban();
+     setTimeout(()=>location.reload(),3000);
+   }
+ }
+}
+
+// UPLOAD
+function upload(){
+ let files=document.getElementById('fileInput').files;
+ let gallery=document.getElementById('gallery');
+ for(let file of files){
+   let url=URL.createObjectURL(file);
+   let div=document.createElement('div');
+   div.className='item';
+   if(file.type.startsWith('image')){
+     div.innerHTML=`<img src="${url}">`;
+   } else if(file.type.startsWith('video')){
+     div.innerHTML=`<video controls src="${url}"></video>`;
+   }
+   gallery.appendChild(div);
+ }
+}
+</script></body>
+</html>
